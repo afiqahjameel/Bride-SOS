@@ -14,36 +14,55 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #FDFBF7; /* Beige lembut */
+            background-color: #FDFBF7;
         }
         .font-serif {
             font-family: 'Playfair Display', serif;
         }
-        /* Custom Colors */
         .bg-dusty-pink { background-color: #E8C5C8; }
         .text-dusty-pink { color: #D19A9E; }
         .border-dusty-pink { border-color: #E8C5C8; }
         .bg-champagne { background-color: #F4EAE1; }
         .text-gold { color: #C5A880; }
         .bg-gold { background-color: #C5A880; }
-        
-        /* Hide scrollbar */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body class="max-w-md mx-auto min-h-screen shadow-2xl bg-white flex flex-col relative pb-20">
 
-    <div id="auth-screen" class="absolute inset-0 bg-white z-50 flex flex-col justify-center p-8 text-center">
+    <div id="auth-screen" class="absolute inset-0 bg-white z-50 flex flex-col justify-center p-8 text-center transition-all duration-300">
         <h1 class="font-serif text-4xl text-gray-800 mb-2">Bride SOS</h1>
         <p class="text-sm italic text-gold mb-8">“Your Wedding Lifesaver”</p>
         
-        <div id="auth-form" class="space-y-4">
-            <h2 id="auth-title" class="text-lg font-medium text-gray-700">Log Masuk Akaun</h2>
-            <input type="email" id="auth-email" placeholder="Email" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:border-dusty-pink">
-            <input type="password" id="auth-password" placeholder="Kata Laluan" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:border-dusty-pink">
-            <button id="btn-auth-primary" onclick="handleAuth()" class="w-full bg-dusty-pink text-white py-3 rounded-xl font-medium shadow-sm hover:opacity-90">Log Masuk</button>
-            <button id="btn-auth-toggle" onclick="toggleAuthMode()" class="text-xs text-gray-500 underline">Belum ada akaun? Daftar Sini</button>
+        <div id="auth-form" class="space-y-4 text-left">
+            <h2 id="auth-title" class="text-lg font-semibold text-gray-700 text-center mb-2">Log Masuk Akaun</h2>
+            
+            <div id="wrapper-name" class="hidden transition-all duration-300">
+                <label class="text-xs font-medium text-gray-500 block mb-1">Nama Penuh</label>
+                <input type="text" id="auth-name" placeholder="Contoh: Siti Aminah" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:border-dusty-pink text-sm">
+            </div>
+
+            <div>
+                <label class="text-xs font-medium text-gray-500 block mb-1">Alamat Emel</label>
+                <input type="email" id="auth-email" placeholder="nama@email.com" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:border-dusty-pink text-sm">
+            </div>
+
+            <div>
+                <label class="text-xs font-medium text-gray-500 block mb-1">Kata Laluan</label>
+                <input type="password" id="auth-password" placeholder="••••••••" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:border-dusty-pink text-sm">
+            </div>
+
+            <div id="wrapper-confirm-password" class="hidden transition-all duration-300">
+                <label class="text-xs font-medium text-gray-500 block mb-1">Sahkan Kata Laluan</label>
+                <input type="password" id="auth-confirm-password" placeholder="••••••••" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:border-dusty-pink text-sm">
+            </div>
+
+            <button id="btn-auth-primary" onclick="handleAuth()" class="w-full bg-dusty-pink text-white py-3 rounded-xl font-medium shadow-sm hover:opacity-90 mt-2 transition-all text-sm">Log Masuk</button>
+            
+            <div class="text-center pt-2">
+                <button id="btn-auth-toggle" onclick="toggleAuthMode()" class="text-xs text-gray-500 underline hover:text-dusty-pink">Belum ada akaun? Daftar Sini</button>
+            </div>
         </div>
     </div>
 
@@ -89,21 +108,420 @@
                     <p class="text-[11px] text-gray-500 mt-1">Baki Bajet Kahwin</p>
                 </div>
             </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
-                <h4 class="text-xs uppercase tracking-wider text-gray-600 font-bold mb-2"><i class="fa-regular fa-bell text-dusty-pink mr-1"></i> Reminder Penting Minggu Ini</h4>
-                <ul id="dash-reminders-list" class="text-xs text-gray-600 space-y-2 divide-y divide-gray-50">
-                    <li class="pt-2 text-gray-400 italic">Tiada reminder kritikal minggu ini. Yay!</li>
-                </ul>
-            </div>
         </section>
 
         <section id="sec-checklist" class="app-section hidden space-y-4">
             <div class="flex justify-between items-center">
                 <h2 class="font-serif text-xl text-gray-800">Checklist Persiapan</h2>
-                <span class="text-xs bg-dusty-pink text-white px-2 py-0.5 rounded-full" id="checklist-counter">0/26</span>
+                <span class="text-xs bg-dusty-pink text-white px-2 py-0.5 rounded-full" id="checklist-counter">0/16</span>
             </div>
-            
             <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
                 <button onclick="filterTimeline('all')" id="tab-all" class="timeline-tab px-3 py-1.5 rounded-full bg-dusty-pink text-white whitespace-nowrap">Semua</button>
-                <button onclick="filterTimeline('12-24')" id="tab-12-24" class="timeline-tab px-3 py-1.5 rounded
+                <button onclick="filterTimeline('12-24')" id="tab-12-24" class="timeline-tab px-3 py-1.5 rounded-full bg-white border text-gray-600 whitespace-nowrap">12-24 Bulan</button>
+                <button onclick="filterTimeline('6-12')" id="tab-6-12" class="timeline-tab px-3 py-1.5 rounded-full bg-white border text-gray-600 whitespace-nowrap">6-12 Bulan</button>
+                <button onclick="filterTimeline('3-6')" id="tab-3-6" class="timeline-tab px-3 py-1.5 rounded-full bg-white border text-gray-600 whitespace-nowrap">3-6 Bulan</button>
+                <button onclick="filterTimeline('1-3')" id="tab-1-3" class="timeline-tab px-3 py-1.5 rounded-full bg-white border text-gray-600 whitespace-nowrap">1-3 Bulan</button>
+                <button onclick="filterTimeline('1-4w')" id="tab-1-4w" class="timeline-tab px-3 py-1.5 rounded-full bg-white border text-gray-600 whitespace-nowrap">1-4 Minggu</button>
+                <button onclick="filterTimeline('hari')" id="tab-hari" class="timeline-tab px-3 py-1.5 rounded-full bg-white border text-gray-600 whitespace-nowrap">Hari Majlis</button>
+            </div>
+            <div id="checklist-container" class="space-y-2"></div>
+        </section>
+
+        <section id="sec-budget" class="app-section hidden space-y-4">
+            <h2 class="font-serif text-xl text-gray-800">Budget Tracker</h2>
+            <div class="bg-gray-800 text-white p-4 rounded-2xl shadow-sm">
+                <label class="text-[10px] uppercase tracking-wider text-gray-400">Total Peruntukan Bajet</label>
+                <div class="flex justify-between items-center mt-1">
+                    <span class="text-2xl font-serif text-champagne font-semibold" id="budget-total-display">RM 0.00</span>
+                    <button onclick="editTotalBudget()" class="text-xs text-gray-300 underline hover:text-white"><i class="fa-regular fa-edit"></i> Tukar</button>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center">
+                <span class="text-xs text-gray-500 self-start mb-2">Agihan Perbelanjaan</span>
+                <div class="w-48 h-48"><canvas id="budgetChart"></canvas></div>
+            </div>
+            <div class="space-y-2">
+                <h4 class="text-xs font-bold uppercase text-gray-500 tracking-wider">Pecahan Kategori</h4>
+                <div id="budget-items-list" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <section id="sec-vendors" class="app-section hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="font-serif text-xl text-gray-800">Vendor Manager</h2>
+                <button onclick="openAddVendorModal()" class="text-xs bg-dusty-pink text-white px-3 py-1.5 rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Vendor</button>
+            </div>
+            <div id="vendor-list-container" class="space-y-3"></div>
+        </section>
+
+        <section id="sec-guests" class="app-section hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="font-serif text-xl text-gray-800">Guest List</h2>
+                <button onclick="openAddGuestModal()" class="text-xs bg-dusty-pink text-white px-3 py-1.5 rounded-xl"><i class="fa-solid fa-user-plus mr-1"></i> Tetamu</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="bg-emerald-50 p-2 rounded-xl text-emerald-700"><span class="font-bold block text-base" id="guest-count-going">0</span> Hadir</div>
+                <div class="bg-amber-50 p-2 rounded-xl text-amber-700"><span class="font-bold block text-base" id="guest-count-pending">0</span> Pending</div>
+                <div class="bg-rose-50 p-2 rounded-xl text-rose-700"><span class="font-bold block text-base" id="guest-count-pax">0</span> Total Pax</div>
+            </div>
+            <div id="guest-list-container" class="space-y-2"></div>
+        </section>
+
+        <section id="sec-emergency" class="app-section hidden space-y-4">
+            <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl">
+                <h2 class="font-serif text-lg text-rose-800 flex items-center gap-2"><i class="fa-solid fa-kit-medical text-rose-500"></i> SOS Emergency Kit</h2>
+                <p class="text-xs text-rose-600 mt-1">Serahkan beg ini kepada Maid of Honor (MOH) anda pada hari kejadian!</p>
+            </div>
+            <div id="emergency-items-container" class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-3"></div>
+        </section>
+
+        <section id="sec-notes" class="app-section hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="font-serif text-xl text-gray-800">Nota & Idea</h2>
+                <button onclick="openAddNoteModal()" class="text-xs bg-dusty-pink text-white px-3 py-1.5 rounded-xl"><i class="fa-solid fa-pencil mr-1"></i> Nota</button>
+            </div>
+            <div id="notes-container" class="grid grid-cols-2 gap-3"></div>
+        </section>
+
+        <section id="sec-inspiration" class="app-section hidden space-y-4">
+            <h2 class="font-serif text-xl text-gray-800">Inspirasi Perkahwinan</h2>
+            <div class="grid grid-cols-2 gap-2">
+                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=300&q=80" class="rounded-xl object-cover h-32 w-full">
+                <img src="https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=300&q=80" class="rounded-xl object-cover h-32 w-full">
+            </div>
+        </section>
+
+        <section id="sec-ai" class="app-section hidden flex flex-col h-[65vh]">
+            <h2 class="font-serif text-xl text-gray-800 mb-2">AI Bride Assistant</h2>
+            <div id="chat-window" class="flex-1 bg-gray-50 border border-gray-100 rounded-2xl p-3 overflow-y-auto space-y-2 text-xs">
+                <div class="bg-champagne text-gray-800 p-2.5 rounded-2xl rounded-tl-none max-w-[85%]">Salam! Ada apa-apa yang boleh saya bantu hari ini? 🌸</div>
+            </div>
+            <div class="mt-2 flex gap-2">
+                <input type="text" id="chat-input" placeholder="Tanya sesuatu..." class="flex-1 p-3 border border-gray-200 rounded-xl text-xs focus:outline-none">
+                <button onclick="sendChatMessage()" class="bg-dusty-pink text-white px-4 rounded-xl text-xs"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="modal-vendor" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs">
+            <h3 class="font-serif text-lg text-gray-800">Tambah Vendor Baru</h3>
+            <input type="text" id="v-name" placeholder="Nama Vendor" class="w-full p-2.5 border rounded-lg">
+            <select id="v-cat" class="w-full p-2.5 border rounded-lg"><option value="Bridal">Bridal</option><option value="Catering">Catering</option></select>
+            <input type="number" id="v-price" placeholder="Harga Pakej (RM)" class="w-full p-2.5 border rounded-lg">
+            <input type="number" id="v-deposit" placeholder="Deposit Paid (RM)" class="w-full p-2.5 border rounded-lg">
+            <div class="flex gap-2"><button onclick="closeVendorModal()" class="w-1/2 bg-gray-100 py-2 rounded-lg">Batal</button><button onclick="saveVendor()" class="w-1/2 bg-dusty-pink text-white py-2 rounded-lg">Simpan</button></div>
+        </div>
+    </div>
+
+    <div id="modal-guest" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs">
+            <h3 class="font-serif text-lg text-gray-800">Tambah Tetamu</h3>
+            <input type="text" id="g-name" placeholder="Nama Tetamu" class="w-full p-2.5 border rounded-lg">
+            <input type="number" id="g-pax" placeholder="Jumlah Pax" class="w-full p-2.5 border rounded-lg">
+            <select id="g-rsvp" class="w-full p-2.5 border rounded-lg"><option value="Pending">Pending</option><option value="Hadir">Hadir</option></select>
+            <div class="flex gap-2"><button onclick="closeGuestModal()" class="w-1/2 bg-gray-100 py-2 rounded-lg">Batal</button><button onclick="saveGuest()" class="w-1/2 bg-dusty-pink text-white py-2 rounded-lg">Simpan</button></div>
+        </div>
+    </div>
+
+    <div id="modal-note" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs">
+            <h3 class="font-serif text-lg text-gray-800">Nota Baru</h3>
+            <input type="text" id="n-title" placeholder="Tajuk Idea" class="w-full p-2.5 border rounded-lg font-bold">
+            <textarea id="n-body" rows="4" placeholder="Tulis catatan..." class="w-full p-2.5 border rounded-lg"></textarea>
+            <div class="flex gap-2"><button onclick="closeNoteModal()" class="w-1/2 bg-gray-100 py-2 rounded-lg">Batal</button><button onclick="saveNote()" class="w-1/2 bg-dusty-pink text-white py-2 rounded-lg">Simpan</button></div>
+        </div>
+    </div>
+
+    <div id="modal-premium" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-6 text-center text-xs space-y-3">
+            <div class="text-3xl text-gold"><i class="fa-solid fa-crown"></i></div>
+            <h3 class="font-serif text-lg text-gray-800">Bride SOS Premium 👑</h3>
+            <p class="text-gray-500">Naik taraf untuk fungsi eksklusif: Sync Kalendar Pasangan, Export PDF & Laporan Automatik.</p>
+            <button onclick="closePremiumModal()" class="w-full bg-gold text-white py-2.5 rounded-xl font-medium">Hubungi Sales (RM29 Seumur Hidup)</button>
+        </div>
+    </div>
+
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-100 flex justify-around py-2 z-40 text-gray-400 text-[10px] overflow-x-auto no-scrollbar">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center text-dusty-pink gap-1 min-w-[55px]"><i class="fa-solid fa-chart-pie text-base"></i>Dash</button>
+        <button onclick="switchTab('checklist')" id="nav-checklist" class="flex flex-col items-center gap-1 min-w-[55px]"><i class="fa-solid fa-list-check text-base"></i>Checklist</button>
+        <button onclick="switchTab('budget')" id="nav-budget" class="flex flex-col items-center gap-1 min-w-[55px]"><i class="fa-solid fa-wallet text-base"></i>Bajet</button>
+        <button onclick="switchTab('vendors')" id="nav-vendors" class="flex flex-col items-center gap-1 min-w-[55px]"><i class="fa-solid fa-store text-base"></i>Vendor</button>
+        <button onclick="switchTab('guests')" id="nav-guests" class="flex flex-col items-center gap-1 min-w-[55px]"><i class="fa-solid fa-users text-base"></i>Tetamu</button>
+        <button onclick="switchTab('emergency')" id="nav-emergency" class="flex flex-col items-center gap-1 min-w-[55px]"><i class="fa-solid fa-kit-medical text-base"></i>SOS Kit</button>
+        <button onclick="switchTab('notes')" id="nav-notes" class="flex flex-col items-center gap-1 min-w-[55px]"><i class="fa-solid fa-note-sticky text-base"></i>Nota</button>
+        <button onclick="switchTab('inspiration')" id="nav-inspiration" class="flex flex-col items-center gap-1 min-w-[55px]"><i class="fa-solid fa-wand-magic-sparkles text-base"></i>Idea</button>
+        <button onclick="switchTab('ai')" id="nav-ai" class="flex flex-col items-center gap-1 min-w-[55px]"><i class="fa-solid fa-robot text-base"></i>AI Bride</button>
+    </nav>
+
+    <script>
+        let isLoginMode = true;
+        let weddingDate = localStorage.getItem('weddingDate') || "";
+        let totalBudget = parseFloat(localStorage.getItem('totalBudget')) || 25000;
+        let chartInstance = null;
+
+        let checklists = JSON.parse(localStorage.getItem('checklists')) || [
+            { id: 1, timeline: '12-24', text: 'Tetapkan anggaran bajet maksimum perkahwinan', done: false },
+            { id: 2, timeline: '12-24', text: 'Mula buat senarai kasar tetamu', done: false },
+            { id: 3, timeline: '6-12', text: 'Booking vendor jurugambar & videographer', done: false },
+            { id: 4, timeline: '3-6', text: 'Ujian saringan HIV klinik kesihatan', done: false },
+            { id: 5, timeline: 'hari', text: 'Serahkan Bride SOS Emergency kit pada MOH', done: false }
+        ];
+
+        let vendors = JSON.parse(localStorage.getItem('vendors')) || [];
+        let guests = JSON.parse(localStorage.getItem('guests')) || [];
+        let notes = JSON.parse(localStorage.getItem('notes')) || [];
+        let emergencyItems = JSON.parse(localStorage.getItem('emergencyItems')) || [
+            { text: 'Jarum peniti & safety pins tambahan', done: false },
+            { text: 'Minyak wangi & deodorant spray', done: false },
+            { text: 'Ubat sakit kepala (Panadol)', done: false }
+        ];
+
+        window.onload = function() {
+            if(localStorage.getItem('isLoggedIn') === 'true') {
+                document.getElementById('auth-screen').classList.add('hidden');
+            }
+            initApp();
+        };
+
+        // --- DYNAMIC VISUAL AUTH TOGGLE ---
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            
+            const title = document.getElementById('auth-title');
+            const btnPrimary = document.getElementById('btn-auth-primary');
+            const btnToggle = document.getElementById('btn-auth-toggle');
+            
+            const wrapperName = document.getElementById('wrapper-name');
+            const wrapperConfirmPass = document.getElementById('wrapper-confirm-password');
+            
+            if (isLoginMode) {
+                title.innerText = "Log Masuk Akaun";
+                btnPrimary.innerText = "Log Masuk";
+                btnToggle.innerText = "Belum ada akaun? Daftar Sini";
+                
+                // Sembunyikan field pendaftaran dengan animasi lembut
+                wrapperName.classList.add('hidden');
+                wrapperConfirmPass.classList.add('hidden');
+            } else {
+                title.innerText = "Daftar Akaun Baru";
+                btnPrimary.innerText = "Daftar Akaun";
+                btnToggle.innerText = "Dah ada akaun? Log Masuk Sini";
+                
+                // Tunjukkan field tambahan untuk pendaftaran
+                wrapperName.classList.remove('hidden');
+                wrapperConfirmPass.classList.remove('hidden');
+            }
+        }
+
+        function handleAuth() {
+            const email = document.getElementById('auth-email').value;
+            const pass = document.getElementById('auth-password').value;
+            
+            if(!email || !pass) {
+                alert('Sila lengkapkan emel dan kata laluan anda!');
+                return;
+            }
+
+            if(!isLoginMode) {
+                const name = document.getElementById('auth-name').value;
+                const confirmPass = document.getElementById('auth-confirm-password').value;
+                if(!name || !confirmPass) {
+                    alert('Sila lengkapkan semua ruangan pendaftaran!');
+                    return;
+                }
+                if(pass !== confirmPass) {
+                    alert('Kata laluan dan Sahkan Kata Laluan tidak sepadan!');
+                    return;
+                }
+            }
+            
+            localStorage.setItem('isLoggedIn', 'true');
+            document.getElementById('auth-screen').classList.add('hidden');
+            initApp();
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        function initApp() {
+            updateCountdown();
+            renderChecklist();
+            renderBudget();
+            renderVendors();
+            renderGuests();
+            renderEmergencyKit();
+            renderNotes();
+            updateDashboardCounters();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('text-dusty-pink'));
+            document.getElementById(`nav-${tabId}`).classList.add('text-dusty-pink');
+            if (tabId === 'budget') renderBudgetChart();
+        }
+
+        function changeWeddingDate() {
+            const userDate = prompt("Masukkan tarikh majlis (YYYY-MM-DD):", weddingDate || "2026-12-31");
+            if (userDate) { weddingDate = userDate; localStorage.setItem('weddingDate', weddingDate); updateCountdown(); }
+        }
+
+        function updateCountdown() {
+            const displayDate = document.getElementById('dash-wedding-date');
+            const displayDays = document.getElementById('dash-countdown');
+            if(!weddingDate) { displayDate.innerText = "Menunggu Tetapan..."; displayDays.innerText = "-"; return; }
+            displayDate.innerText = weddingDate;
+            const diffDays = Math.ceil((new Date(weddingDate) - new Date()) / (1000 * 60 * 60 * 24));
+            displayDays.innerText = diffDays > 0 ? diffDays : 0;
+        }
+
+        function updateDashboardCounters() {
+            const doneTasks = checklists.filter(c => c.done).length;
+            const percentage = checklists.length > 0 ? Math.round((doneTasks / checklists.length) * 100) : 0;
+            document.getElementById('dash-progress-text').innerText = `${percentage}% Completed`;
+            document.getElementById('dash-progress-bar').style.width = `${percentage}%`;
+            document.getElementById('checklist-counter').innerText = `${doneTasks}/${checklists.length}`;
+            document.getElementById('dash-pending-tasks').innerText = checklists.filter(c => !c.done).length;
+            const totalSpent = vendors.reduce((sum, v) => sum + parseFloat(v.price || 0), 0);
+            document.getElementById('dash-budget-left').innerText = `RM ${(totalBudget - totalSpent).toLocaleString()}`;
+        }
+
+        let currentFilter = 'all';
+        function filterTimeline(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.timeline-tab').forEach(btn => { btn.classList.remove('bg-dusty-pink', 'text-white'); btn.classList.add('bg-white', 'text-gray-600', 'border'); });
+            const activeTab = document.getElementById(`tab-${filter}`);
+            activeTab.classList.add('bg-dusty-pink', 'text-white'); activeTab.classList.remove('bg-white', 'text-gray-600', 'border');
+            renderChecklist();
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container'); container.innerHTML = '';
+            const filtered = checklists.filter(item => currentFilter === 'all' || item.timeline === currentFilter);
+            if(filtered.length === 0) { container.innerHTML = `<p class="text-xs text-gray-400 italic text-center py-4">Tiada tugasan di fasa ini.</p>`; return; }
+            filtered.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "flex items-start gap-3 p-3 bg-white rounded-xl border border-gray-100 shadow-sm text-xs";
+                div.innerHTML = `<input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklist(${item.id})" class="mt-0.5 accent-dusty-pink w-4 h-4 rounded"><span class="${item.done ? 'line-through text-gray-400' : 'text-gray-700'}">${item.text}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleChecklist(id) {
+            const idx = checklists.findIndex(c => c.id === id);
+            if(idx > -1) { checklists[idx].done = !checklists[idx].done; localStorage.setItem('checklists', JSON.stringify(checklists)); updateDashboardCounters(); renderChecklist(); }
+        }
+
+        function editTotalBudget() {
+            const val = prompt("Masukkan jumlah keseluruhan bajet baru (RM):", totalBudget);
+            if(val && !isNaN(val)) { totalBudget = parseFloat(val); localStorage.setItem('totalBudget', totalBudget); renderBudget(); updateDashboardCounters(); }
+        }
+
+        function renderBudget() {
+            document.getElementById('budget-total-display').innerText = `RM ${totalBudget.toFixed(2)}`;
+            const listContainer = document.getElementById('budget-items-list'); listContainer.innerHTML = '';
+            const summary = {}; vendors.forEach(v => { summary[v.cat] = (summary[v.cat] || 0) + parseFloat(v.price || 0); });
+            if(Object.keys(summary).length === 0) { listContainer.innerHTML = `<p class="text-xs text-gray-400 italic text-center py-2">Tiada pecahan perbelanjaan.</p>`; return; }
+            for (let cat in summary) {
+                const div = document.createElement('div'); div.className = "flex justify-between p-3 bg-white border border-gray-100 rounded-xl text-xs";
+                div.innerHTML = `<span class="text-gray-700 font-medium"><i class="fa-solid fa-tag text-dusty-pink mr-1"></i> ${cat}</span><span class="font-bold text-gray-800">RM ${summary[cat].toFixed(2)}</span>`;
+                listContainer.appendChild(div);
+            }
+            renderBudgetChart();
+        }
+
+        function renderBudgetChart() {
+            const ctx = document.getElementById('budgetChart'); if(!ctx) return;
+            const summary = {}; vendors.forEach(v => { summary[v.cat] = (summary[v.cat] || 0) + parseFloat(v.price || 0); });
+            const labels = Object.keys(summary); const dataValues = Object.values(summary);
+            if(chartInstance) chartInstance.destroy();
+            if(labels.length === 0) { labels.push("Belum Ada Data"); dataValues.push(1); }
+            chartInstance = new Chart(ctx, { type: 'doughnut', data: { labels: labels, datasets: [{ data: dataValues, backgroundColor: ['#E8C5C8', '#C5A880', '#F4EAE1'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+        }
+
+        function openAddVendorModal() { document.getElementById('modal-vendor').classList.remove('hidden'); }
+        function closeVendorModal() { document.getElementById('modal-vendor').classList.add('hidden'); }
+        function saveVendor() {
+            const name = document.getElementById('v-name').value; const cat = document.getElementById('v-cat').value;
+            const price = document.getElementById('v-price').value || 0; const deposit = document.getElementById('v-deposit').value || 0;
+            if(!name) return; vendors.push({ id: Date.now(), name, cat, price, deposit }); localStorage.setItem('vendors', JSON.stringify(vendors));
+            closeVendorModal(); renderVendors(); renderBudget(); updateDashboardCounters();
+        }
+
+        function renderVendors() {
+            const container = document.getElementById('vendor-list-container'); container.innerHTML = '';
+            vendors.forEach(v => {
+                const div = document.createElement('div'); div.className = "bg-white p-4 rounded-2xl border border-gray-100 shadow-sm text-xs relative";
+                div.innerHTML = `<h3 class="text-sm font-bold text-gray-800">${v.name}</h3><span class="text-xs text-gray-400">${v.cat}</span><div class="mt-2">Total: RM ${parseFloat(v.price).toLocaleString()}</div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function openAddGuestModal() { document.getElementById('modal-guest').classList.remove('hidden'); }
+        function closeGuestModal() { document.getElementById('modal-guest').classList.add('hidden'); }
+        function saveGuest() {
+            const name = document.getElementById('g-name').value; const pax = parseInt(document.getElementById('g-pax').value) || 1; const rsvp = document.getElementById('g-rsvp').value;
+            if(!name) return; guests.push({ id: Date.now(), name, pax, rsvp }); localStorage.setItem('guests', JSON.stringify(guests));
+            closeGuestModal(); renderGuests();
+        }
+
+        function renderGuests() {
+            const container = document.getElementById('guest-list-container'); container.innerHTML = '';
+            let going = 0, pending = 0, totalPax = 0;
+            guests.forEach(g => {
+                totalPax += g.pax; if(g.rsvp === 'Hadir') going += g.pax; else pending += g.pax;
+                const div = document.createElement('div'); div.className = "bg-white p-3 rounded-xl border border-gray-100 shadow-sm flex justify-between text-xs";
+                div.innerHTML = `<div>${g.name} (${g.pax} pax)</div><span class="font-bold">${g.rsvp}</span>`;
+                container.appendChild(div);
+            });
+            document.getElementById('guest-count-going').innerText = going; document.getElementById('guest-count-pending').innerText = pending; document.getElementById('guest-count-pax').innerText = totalPax;
+        }
+
+        function renderEmergencyKit() {
+            const container = document.getElementById('emergency-items-container'); container.innerHTML = '';
+            emergencyItems.forEach((item, index) => {
+                const div = document.createElement('div'); div.className = "flex items-center gap-3 text-xs";
+                div.innerHTML = `<input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleEmergency(${index})" class="accent-rose-500 w-4 h-4 rounded"><span class="${item.done ? 'line-through text-gray-400' : 'text-gray-700'}">${item.text}</span>`;
+                container.appendChild(div);
+            });
+        }
+        function toggleEmergency(index) { emergencyItems[index].done = !emergencyItems[index].done; localStorage.setItem('emergencyItems', JSON.stringify(emergencyItems)); renderEmergencyKit(); }
+
+        function openAddNoteModal() { document.getElementById('modal-note').classList.remove('hidden'); }
+        function closeNoteModal() { document.getElementById('modal-note').classList.add('hidden'); }
+        function saveNote() {
+            const title = document.getElementById('n-title').value; const body = document.getElementById('n-body').value;
+            if(!title || !body) return; notes.push({ id: Date.now(), title, body }); localStorage.setItem('notes', JSON.stringify(notes));
+            closeNoteModal(); renderNotes();
+        }
+        function renderNotes() {
+            const container = document.getElementById('notes-container'); container.innerHTML = '';
+            notes.forEach(n => {
+                const div = document.createElement('div'); div.className = "bg-amber-50 p-3 rounded-xl border border-amber-100 text-xs";
+                div.innerHTML = `<h4 class="font-bold text-gray-800">${n.title}</h4><p class="text-gray-600">${n.body}</p>`;
+                container.appendChild(div);
+            });
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input'); const msg = input.value.trim(); if(!msg) return;
+            const chatWindow = document.getElementById('chat-window');
+            const userDiv = document.createElement('div'); userDiv.className = "bg-dusty-pink text-white p-2.5 rounded-2xl max-w-[85%] ml-auto text-right"; userDiv.innerText = msg;
+            chatWindow.appendChild(userDiv); input.value = '';
+            setTimeout(() => {
+                const aiDiv = document.createElement('div'); aiDiv.className = "bg-champagne text-gray-800 p-2.5 rounded-2xl max-w-[85%]";
+                aiDiv.innerText = "Saranan hebat! Sentiasa semak bajet and checklist anda supaya kekal teratur ya. 💕";
+                chatWindow.appendChild(aiDiv); chatWindow.scrollTop = chatWindow.scrollHeight;
+            }, 800);
+        }
+
+        function openPremiumModal() { document.getElementById('modal-premium').classList.remove('hidden'); }
+        function closePremiumModal() { document.getElementById('modal-premium').classList.add('hidden'); }
+    </script>
+</body>
+</html>
