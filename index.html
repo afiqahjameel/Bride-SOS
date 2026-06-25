@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bride SOS — Your Wedding Lifesaver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF7; /* Beige lembut */
+        }
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom Colors */
+        .bg-dusty-pink { background-color: #E8C5C8; }
+        .text-dusty-pink { color: #D19A9E; }
+        .border-dusty-pink { border-color: #E8C5C8; }
+        .bg-champagne { background-color: #F4EAE1; }
+        .text-gold { color: #C5A880; }
+        .bg-gold { background-color: #C5A880; }
+        
+        /* Hide scrollbar */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen shadow-2xl bg-white flex flex-col relative pb-20">
+
+    <div id="auth-screen" class="absolute inset-0 bg-white z-50 flex flex-col justify-center p-8 text-center">
+        <h1 class="font-serif text-4xl text-gray-800 mb-2">Bride SOS</h1>
+        <p class="text-sm italic text-gold mb-8">“Your Wedding Lifesaver”</p>
+        
+        <div id="auth-form" class="space-y-4">
+            <h2 id="auth-title" class="text-lg font-medium text-gray-700">Log Masuk Akaun</h2>
+            <input type="email" id="auth-email" placeholder="Email" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:border-dusty-pink">
+            <input type="password" id="auth-password" placeholder="Kata Laluan" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:border-dusty-pink">
+            <button id="btn-auth-primary" class="w-full bg-dusty-pink text-white py-3 rounded-xl font-medium shadow-sm hover:opacity-90">Log Masuk</button>
+            <button id="btn-auth-toggle" class="text-xs text-gray-500 underline">Belum ada akaun? Daftar Sini</button>
+        </div>
+    </div>
+
+    <header class="bg-white border-b border-gray-100 p-4 sticky top-0 z-40 flex justify-between items-center">
+        <div>
+            <h1 class="font-serif text-2xl text-gray-800">Bride SOS</h1>
+            <p class="text-[10px] tracking-widest uppercase text-gold">Your Wedding Lifesaver</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="openPremiumModal()" class="text-xs bg-champagne text-gold px-2.5 py-1 rounded-full font-medium border border-[#E6D5C3]">Premium</button>
+            <button id="btn-logout" class="text-gray-400 hover:text-red-400 text-sm"><i class="fa-solid fa-sign-out-alt"></i></button>
+        </div>
+    </header>
+
+    <main id="main-content" class="p-4 flex-1 overflow-y-auto space-y-6">
+        
+        <section id="sec-dashboard" class="app-section space-y-4">
+            <div class="bg-gradient-to-r from-[#F7ECE9] to-[#F4EAE1] p-5 rounded-2xl text-center shadow-sm relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-6 text-gray-100 text-7xl font-serif pointer-events-none">♥</div>
+                <h3 class="text-xs uppercase tracking-wider text-gray-500 font-medium">Hari Bahagia Anda</h3>
+                <div class="text-3xl font-serif font-bold text-gray-800 my-1"><span id="dash-countdown">120</span> Hari Lagi</div>
+                <p class="text-xs text-gray-400 italic">Tarikh Majlis: <span id="dash-wedding-date">Menunggu Tetapan...</span></p>
+                <button onclick="changeWeddingDate()" class="text-[10px] text-dusty-pink underline mt-2 block mx-auto">Tukar Tarikh</button>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
+                <div class="flex justify-between text-xs mb-1">
+                    <span class="text-gray-500 font-medium">Progress Persiapan</span>
+                    <span id="dash-progress-text" class="text-gold font-bold">0% Completed</span>
+                </div>
+                <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                    <div id="dash-progress-bar" class="bg-dusty-pink h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm text-center">
+                    <span class="text-2xl text-dusty-pink font-semibold" id="dash-pending-tasks">0</span>
+                    <p class="text-[11px] text-gray-500 mt-1">Task Belum Selesai</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm text-center">
+                    <span class="text-2xl text-gold font-semibold" id="dash-budget-left">RM 0</span>
+                    <p class="text-[11px] text-gray-500 mt-1">Baki Bajet Kahwin</p>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
+                <h4 class="text-xs uppercase tracking-wider text-gray-600 font-bold mb-2"><i class="fa-regular fa-bell text-dusty-pink mr-1"></i> Reminder Penting Minggu Ini</h4>
+                <ul id="dash-reminders-list" class="text-xs text-gray-600 space-y-2 divide-y divide-gray-50">
+                    <li class="pt-2 text-gray-400 italic">Tiada reminder kritikal minggu ini. Yay!</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="sec-checklist" class="app-section hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="font-serif text-xl text-gray-800">Checklist Persiapan</h2>
+                <span class="text-xs bg-dusty-pink text-white px-2 py-0.5 rounded-full" id="checklist-counter">0/26</span>
+            </div>
+            
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
+                <button onclick="filterTimeline('all')" class="timeline-tab px-3 py-1.5 rounded-full bg-dusty-pink text-white whitespace-nowrap">Semua</button>
+                <button onclick="filterTimeline('12-24')" class="timeline-tab px-3 py-1.5 rounded-full bg-white border text-gray-600 whitespace-nowrap">12-24 Bulan</button>
+                <button onclick="filterTimeline('6-12')" class="timeline-tab px-3 py-1.5 rounded-full bg-white border text-gray-600 whitespace-nowrap">6-12 Bulan</button>
+                <button onclick="filterTimeline('3-6')" class="timeline-tab px-3 py-1.5 rounded-full bg-white border text-gray-600 whitespace-nowrap">3-6 Bulan</button>
+                <button onclick="filterTimeline('1-3')" class="timeline-tab px-3 py-1.5 rounded-full bg-white border text-gray-600 whitespace-nowrap">1-3 Bulan</button>
+                <button onclick="filterTimeline('1-4w')" class="timeline-tab px-3 py-1.5 rounded-full bg-white border text-gray-600 whitespace-nowrap">1-4 Minggu</button>
+                <button onclick="filterTimeline('hari')" class="timeline-tab px-3 py-1.5 rounded-full bg-white border text-gray-600 whitespace-nowrap">Hari Majlis</button>
+            </div>
+
+            <div id="checklist-container" class="space-y-2">
+                </div>
+        </section>
+
+        <section id="sec-budget" class="app-section hidden space-y-4">
+            <h2 class="font-serif text-xl text-gray-800">Budget Tracker</h2>
+            
+            <div class="bg-gray-800 text-white p-4 rounded-2xl shadow-sm">
+                <label class="text-[10px] uppercase tracking-wider text-gray-400">Total Peruntukan Bajet</label>
+                <div class="flex justify-between items-center mt-1">
+                    <span class="text-2xl font-serif text-champagne font-semibold" id="budget-total-display">RM 0.00</span>
+                    <button onclick="editTotalBudget()" class="text-xs text-gray-300 underline hover:text-white"><i class="fa-regular fa-edit"></i> Tukar</button>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center">
+                <span class="text-xs text-gray-500 self-start mb-2">Agihan Perbelanjaan</span>
+                <div class="w-48 h-48">
+                    <canvas id="budgetChart"></canvas>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <h4 class="text-xs font-bold uppercase text-gray-500 tracking-wider">Pecahan Kategori</h4>
+                <div id="budget-items-list" class="space-y-2">
+                    </div>
+            </div>
+        </section>
+
+        <section id="sec-vendors" class="app-section hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="font-serif text-xl text-gray-800">Vendor Manager</h2>
+                <button onclick="openAddVendorModal()" class="text-xs bg-dusty-pink text-white px-3 py-1.5 rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Vendor</button>
+            </div>
+
+            <div id="vendor-list-container" class="space-y-3">
+                </div>
+        </section>
+
+        <section id="sec-guests" class="app-section hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="font-serif text-xl text-gray-800">Guest List</h2>
+                <button onclick="openAddGuestModal()" class="text-xs bg-dusty-pink text-white px-3 py-1.5 rounded-xl"><i class="fa-solid fa-user-plus mr-1"></i> Tetamu</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="bg-emerald-50 p-2 rounded-xl text-emerald-700">
+                    <span class="font-bold block text-base" id="guest-count-going">0</span> Hadir
+                </div>
+                <div class="bg-amber-50 p-2 rounded-xl text-amber-700">
+                    <span class="font-bold block text-base" id="guest-count-pending">0</span> Pending
+                </div>
+                <div class="bg-rose-50 p-2 rounded-xl text-rose-700">
+                    <span class="font-bold block text-base" id="guest-count-pax">0</span> Total Pax
+                </div>
+            </div>
+
+            <div id="guest-list-container" class="space-y-2">
+                </div>
+        </section>
+
+        <section id="sec-emergency" class="app-section hidden space-y-4">
+            <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl">
+                <h2 class="font-serif text-lg text-rose-800 flex items-center gap-2">
+                    <i class="fa-solid fa-kit-medical text-rose-500"></i> Bride SOS Emergency Kit
+                </h2>
+                <p class="text-xs text-rose-600 mt-1">Pastikan beg ini diserahkan kepada Maid of Honor (MOH) anda pada hari kejadian!</p>
+            </div>
+
+            <div id="emergency-items-container" class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-3">
+                </div>
+        </section>
+
+        <section id="sec-notes" class="app-section hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="font-serif text-xl text-gray-800">Nota & Idea</h2>
+                <button onclick="openAddNoteModal()" class="text-xs bg-dusty-pink text-white px-3 py-1.5 rounded-xl"><i class="fa-solid fa-pencil mr-1"></i> Nota</button>
+            </div>
+
+            <div id="notes-container" class="grid grid-cols-2 gap-3">
+                </div>
+        </section>
+
+        <section id="sec-inspiration" class="app-section hidden space-y-4">
+            <h2 class="font-serif text-xl text-gray-800">Inspirasi Perkahwinan</h2>
+            
+            <div class="space-y-4">
+                <div>
+                    <h3 class="text-xs uppercase font-bold text-gray-400 tracking-widest mb-2">Pelamin & Deco</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=300&q=80" class="rounded-xl object-cover h-32 w-full" alt="Pelamin 1">
+                        <img src="https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=300&q=80" class="rounded-xl object-cover h-32 w-full" alt="Pelamin 2">
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xs uppercase font-bold text-gray-400 tracking-widest mb-2">Busana Pengantin</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <img src="https://images.unsplash.com/photo-1594552072238-b8a33785b261?auto=format&fit=crop&w=300&q=80" class="rounded-xl object-cover h-32 w-full" alt="Baju 1">
+                        <img src="https://images.unsplash.com/photo-1549417229-aa67d3263c09?auto=format&fit=crop&w=300&q=80" class="rounded-xl object-cover h-32 w-full" alt="Baju 2">
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xs uppercase font-bold text-gray-400 tracking-widest mb-2">Solekan / Makeup</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <img src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=300&q=80" class="rounded-xl object-cover h-32 w-full" alt="Makeup 1">
+                        <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=300&q=80" class="rounded-xl object-cover h-32 w-full" alt="Makeup 2">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-ai" class="app-section hidden flex flex-col h-[70vh]">
+            <h2 class="font-serif text-xl text-gray-800 mb-2">AI Bride Assistant</h2>
+            <p class="text-xs text-gray-500 mb-3">Tanya apa sahaja soalan berkenaan persiapan bajet, timeline, atau tips kawal stress.</p>
+            
+            <div id="chat-window" class="flex-1 bg-gray-50 border border-gray-100 rounded-2xl p-3 overflow-y-auto space-y-2 text-xs">
+                <div class="bg-champagne text-gray-800 p-2.5 rounded-2xl rounded-tl-none max-w-[85%]">
+                    Salam, bakal pengantin! Saya AI Bride Assistant anda. Ada apa-apa yang boleh saya bantu untuk mudahkan urusan raja sehari anda hari ini? 🌸
+                </div>
+            </div>
+            
+            <div class="mt-2 flex gap-2">
+                <input type="text" id="chat-input" placeholder="Tanya sesuatu..." class="flex-1 p-3 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-dusty-pink">
+                <button onclick="sendChatMessage()" class="bg-dusty-pink text-white px-4 rounded-xl text-xs"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="modal-vendor" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs">
+            <h3 class="font-serif text-lg text-gray-800">Tambah / Edit Vendor</h3>
+            <input type="text" id="v-name" placeholder="Nama Vendor / Kedai" class="w-full p-2.5 border rounded-lg">
+            <select id="v-cat" class="w-full p-2.5 border rounded-lg">
+                <option value="Bridal">Bridal</option>
+                <option value="Makeup Artist">Makeup Artist</option>
+                <option value="Photographer">Photographer</option>
+                <option value="Pelamin">Pelamin</option>
+                <option value="Catering">Catering</option>
+                <option value="DJ/PA System">DJ/PA System</option>
+                <option value="Henna">Henna</option>
+                <option value="Door Gift">Door Gift</option>
+            </select>
+            <input type="text" id="v-phone" placeholder="No. Telefon Contact" class="w-full p-2.5 border rounded-lg">
+            <input type="number" id="v-price" placeholder="Harga Pakej (RM)" class="w-full p-2.5 border rounded-lg">
+            <input type="number" id="v-deposit" placeholder="Deposit Paid (RM)" class="w-full p-2.5 border rounded-lg">
+            <input type="text" id="v-date" placeholder="Tarikh Bayaran Baki (DD/MM/YYYY)" class="w-full p-2.5 border rounded-lg">
+            <textarea id="v-notes" placeholder="Nota tambahan..." class="w-full p-2.5 border rounded-lg"></textarea>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeVendorModal()" class="w-1/2 bg-gray-100 py-2 rounded-lg">Batal</button>
+                <button onclick="saveVendor()" class="w-1/2 bg-dusty-pink text-white py-2 rounded-lg">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-guest" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs">
+            <h3 class="font-serif text-lg text-gray-800">Tambah Tetamu</h3>
+            <input type="text" id="g-name" placeholder="Nama Tetamu" class="w-full p-2.5 border rounded-lg">
+            <select id="g-cat" class="w-full p-2.5 border rounded-lg">
+                <option value="family">Keluarga</option>
+                <option value="friends">Kawan</option>
+                <option value="office">Pejabat</option>
+            </select>
+            <input type="number" id="g-pax" placeholder="Jumlah Pax (Contoh: 2)" class="w-full p-2.5 border rounded-lg">
+            <input type="text" id="g-table" placeholder="No / Nama Meja (Opsional)" class="w-full p-2.5 border rounded-lg">
+            <select id="g-rsvp" class="w-full p-2.5 border rounded-lg">
+                <option value="Pending">Pending</option>
+                <option value="Hadir">Hadir</option>
+                <option value="Tidak Hadir">Tidak Hadir</option>
+            </select>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeGuestModal()" class="w-1/2 bg-gray-100 py-2 rounded-lg">Batal</button>
+                <button onclick="saveGuest()" class="w-1/2 bg-dusty-pink text-white py-2 rounded-lg">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-note" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs">
+            <h3 class="font-serif text-lg text-gray-800">Nota Baru</h3>
+            <input type="text" id="n-title" placeholder="Tajuk Idea" class="w-full p-2.5 border rounded-lg font-bold">
+            <textarea id="n-body" rows="4" placeholder="Tulis catatan, pautan inspirasi, atau review vendor di sini..." class="w-full p-2.5 border rounded-lg"></textarea>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeNoteModal()" class="w-1/2 bg-gray-100 py-2 rounded-lg">Batal</button>
+                <button onclick="saveNote()" class="w-1/2 bg-dusty-pink text-white py-2 rounded-lg">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-premium" class="fixed inset-0 bg-black/40 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-6 text-center text-xs space-y-3">
+            <div class="text-3xl text-gold"><i class="fa-solid fa-crown"></i></div>
+            <h3 class="font-serif text-lg text-gray-800">Bride SOS Premium 👑</h3>
+            <p class="text-gray-500 leading-relaxed">Naik taraf untuk fungsi eksklusif: <strong>Sync Kalendar Pasangan, Export PDF Checklist Lengkap, Wedding Budget Report Automatik,</strong> dan <strong>Sokongan Multi-Event (Nikah + Sanding + Bertandang)</strong>.</p>
+            <button onclick="closePremiumModal()" class="w-full bg-gold text-white py-2.5 rounded-xl font-medium mt-2">Hubungi Sales (RM29 Seumur Hidup)</button>
+            <button onclick="closePremiumModal()" class="text-gray-400 block mx-auto underline">Nanti Dahulu</button>
+        </div>
+    </div>
+
+
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-100 flex justify-around py-2 z-40 text-gray-400 text-[10px]">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center text-dusty-pink gap-1">
+            <i class="fa-solid fa-chart-pie text-lg"></i>Dashboard
+        </button>
+        <button onclick="switchTab('checklist')" id="
